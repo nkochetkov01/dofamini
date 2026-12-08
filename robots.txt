@@ -1,0 +1,5 @@
+# Файл для поисковых роботов (Google, Яндекс и др.)
+User-agent: *
+Allow: /
+
+Sitemap: https://dofamini.kz/sitemap.xml

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dofa Mini</title>
+<link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;800&family=Nunito:wght@1000&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/m.css?v=12080400">
+</head>
+<body>
+<div class="login" id="login">
+  <form class="lbox" id="lform" autocomplete="off">
+    <img src="img/logo-s.webp" alt="Dofa Mini">
+    <h1>Вход для мастера</h1>
+    <p>Эта страница закрыта. Введите пароль.</p>
+    <input type="password" id="pw" class="fld" placeholder="Пароль" autocomplete="current-password">
+    <button type="submit">Войти</button>
+    <p class="lerr" id="lerr" hidden>Неверный пароль</p>
+    <a class="toSite" href="index.html">← Вернуться на сайт</a>
+  </form>
+</div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="index.html" title="На сайт"><img src="img/logo-s.webp" alt="Dofa Mini"></a>
+    <div class="top-t"><b>Админ-панель</b></div>
+    <form class="find" id="find" autocomplete="off" role="search">
+      <input id="q" class="fld" type="text" placeholder="Код заказа, например 482913" spellcheck="false" aria-label="Код заказа">
+      <button type="submit">Найти</button>
+    </form>
+    <div class="top-r"><a class="tbtn" href="index.html">← На сайт</a><button type="button" class="tbtn" id="logout">Выйти</button></div>
+  </div>
+  <div class="gprog wrap" id="gprog"></div>
+</header>
+
+<main class="wrap">
+  <p class="find-hint" id="hint" hidden></p>
+  <div class="bar2">
+  <div class="views" role="tablist">
+    <button type="button" data-v="table" aria-selected="true"><span class="ic">☰</span>Таблица<kbd>1</kbd></button>
+    <button type="button" data-v="board" aria-selected="false"><span class="ic">▦</span>Доска<kbd>2</kbd></button>
+    <button type="button" data-v="plan" aria-selected="false"><span class="ic">⎙</span>Что печатать<kbd>3</kbd></button>
+    <button type="button" data-v="order" aria-selected="false"><span class="ic">◉</span>Заказ<kbd>4</kbd></button>
+    <button type="button" data-v="stat" aria-selected="false"><span class="ic">▲</span>Статистика<kbd>5</kbd></button>
+  </div>
+  <div class="stats" id="stats"></div>
+  </div>
+
+  <section class="tview" id="tview">
+    <div class="tbar">
+      <input id="ts" class="fld" type="search" placeholder="Поиск: имя, код, пожелания…" autocomplete="off">
+      <div class="tabs" id="ttabs"></div>
+      <button type="button" class="csv" id="csv">Скачать для Excel</button>
+    </div>
+    <div class="bulk" id="bulk" hidden><b>Выбрано: <span id="bulkn">0</span></b>
+      <select id="bulkst" class="fld sm"><option value="">Сменить статус…</option><option>Не подтверждён</option><option>В работе</option><option>Готов</option><option>Выдан</option><option>Отменён</option></select>
+      <button type="button" class="tbtn danger" data-b="del">Удалить выбранные</button><button type="button" class="tbtn" data-b="clr">Снять выбор</button></div>
+    <div class="tw big"><table class="otable"><thead><tr>
+      <th class="cb"><label class="ck"><input type="checkbox" id="selall" aria-label="Выбрать все"><span></span></label></th><th data-s="date">Дата</th><th data-s="code">Код</th><th data-s="name">Имя</th><th data-s="n">Состав</th>
+      <th data-s="total" class="r">Сумма</th><th data-s="due">Срок</th><th data-s="prog">Готово</th><th data-s="status">Статус</th><th>Действия</th>
+    </tr></thead><tbody id="tbody"></tbody></table></div>
+    <p class="tfoot" id="tfoot"></p>
+  </section>
+
+  <section class="board" id="bview" hidden></section>
+  <section class="plan" id="pview" hidden></section>
+  <section class="sview" id="sview" hidden></section>
+
+  <div class="grid" id="oview" hidden>
+    <aside class="list">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="cards" id="cards"></div>
+    </aside>
+    <section class="detail" id="detail" aria-live="polite"></section>
+  </div>
+
+  <p class="note">Клавиши: <kbd>/</kbd> поиск по коду, <kbd>1</kbd>–<kbd>5</kbd> вкладки, <kbd>Esc</kbd> закрыть окно.</p>
+</main>
+
+<div class="modal" id="edm" hidden role="dialog" aria-modal="true" aria-labelledby="etitle">
+  <div class="ebox">
+    <div class="ehd"><h2 id="etitle">Редактирование заказа</h2><button type="button" class="ib" id="ex" aria-label="Закрыть">×</button></div>
+    <div class="ebody" id="ebody"></div>
+    <div class="eft"><button type="button" class="tbtn" id="ecancel">Отмена</button><button type="button" class="savebtn" id="esave">Сохранить изменения</button></div>
+  </div>
+</div>
+<div class="modal" id="cfm" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfmT">
+  <div class="cbox"><h2 id="cfmT"></h2><p id="cfmP"></p>
+    <div class="eft"><button type="button" class="tbtn" id="cfmNo">Отмена</button><button type="button" class="savebtn danger" id="cfmYes">Удалить</button></div></div>
+</div>
+
+<script src="js/font.js?v=12080400"></script>
+<script src="js/render3d.js?v=12080400"></script>
+<script src="js/core.js?v=12080400"></script>
+<script src="js/m.js?v=12080400"></script>
+</body>
+</html>

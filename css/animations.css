@@ -1,0 +1,113 @@
+/* ===== АНИМАЦИИ Dofa Mini =====
+   Все эффекты движения. Классы добавляет js/animations.js */
+
+/* Полоса прокрутки сверху */
+.progress{position:fixed;top:0;left:0;height:4px;width:100%;z-index:40;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#ee3f86,#ffcf2e,#9fdc4f,#8ccdf3,#8e6cdf)}
+
+/* Тень у меню при прокрутке */
+nav{transition:box-shadow .3s}
+nav.scrolled{box-shadow:0 10px 30px -18px rgba(42,31,61,.5)}
+
+/* Логотип: покачивается и подпрыгивает при наведении */
+.logo img{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.logo:hover img{animation:hop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes hop{35%{transform:translateY(-5px) rotate(-5deg) scale(1.06)}70%{transform:rotate(3deg)}}
+.flogo{animation:float 4s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-6px) rotate(-2deg)}}
+
+/* Появление блоков при прокрутке */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .4s ease,transform .4s ease;transition-delay:var(--rd,0s);will-change:opacity,transform}
+.reveal.in{opacity:1;transform:none}
+.reveal.done{will-change:auto}
+
+/* Заголовок: слова выезжают */
+.word{display:inline-block;opacity:0;transform:translateY(.6em) rotate(4deg);animation:wordIn .7s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:var(--wd,0s)}
+@keyframes wordIn{to{opacity:1;transform:none}}
+
+/* Плавающие пузыри на фоне панели */
+.bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.bubbles i{position:absolute;bottom:-80px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(255,255,255,.25) 60%,rgba(255,255,255,.05));animation:rise linear infinite}
+@keyframes rise{to{transform:translate(var(--dx,20px),-900px) scale(.6);opacity:0}}
+.panel>*{position:relative;z-index:1}
+.panel>.bubbles{position:absolute;z-index:0}
+
+/* Звёздочки мерцают */
+.deco svg{animation:twinkle 2.6s ease-in-out infinite alternate;animation-delay:var(--td,0s)}
+@keyframes twinkle{from{transform:scale(.7) rotate(0)}to{transform:scale(1.15) rotate(25deg)}}
+.deco{transition:transform .2s ease-out}
+
+/* Большое лого за буквами плавает */
+.giant{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateY(-1cqw) rotate(-1.5deg)}to{transform:translateY(1cqw) rotate(1.5deg) scale(1.03)}}
+
+/* Новая буква выпрыгивает */
+.it.pop svg,.it.pop img{animation:popIn .6s cubic-bezier(.3,1.7,.5,1) var(--pd,0s) both,bob 3.4s ease-in-out calc(var(--pd,0s) + .6s) infinite alternate}
+@keyframes popIn{from{transform:translateY(-60px) scale(.2) rotate(-25deg);opacity:0}}
+
+/* Буква подпрыгивает при смене цвета */
+.it.boing svg,.it.boing img{animation:boing .55s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes boing{30%{transform:scale(1.18,.85)}60%{transform:scale(.92,1.1) translateY(-10px)}}
+
+/* Наведение на букву */
+.it{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.it:hover{transform:translateY(-6px) scale(1.05)}
+
+/* Смена набора: волна по панели */
+.panel.wave::after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(circle at var(--wx,50%) var(--wy,50%),rgba(255,255,255,.7),transparent 60%);animation:wave .8s ease-out forwards;pointer-events:none}
+@keyframes wave{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
+.setname.swap{animation:swapIn .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes swapIn{from{transform:translateY(12px) scale(.7);opacity:0}}
+.arrow{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.arrow:hover{transform:scale(1.12)}.arrow:active{transform:scale(.9)}
+
+/* Кружки цветов */
+.sw button{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.sw button:hover{transform:scale(1.15) rotate(-8deg)}
+.sw button[aria-checked=true]{animation:pick .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pick{50%{transform:scale(1.25)}}
+
+/* Кнопки фигурок */
+.icons button{transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .2s}
+.icons button:hover{transform:translateY(-4px) rotate(-6deg)}
+.icons button:active{transform:scale(.85)}
+
+/* Кнопки-пилюли: блик и волна от клика */
+.pill{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.pill:hover{transform:translateY(-2px)}
+.pill.dark::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{0%,60%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(475%) skewX(-20deg)}}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+.pill.light .ripple{background:rgba(42,31,61,.2)}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+
+/* Итоговая сумма вспыхивает */
+.sum .tot b{display:inline-block}
+.sum .tot b.bump{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.2);color:#ee3f86}}
+
+/* Карточки прайса: 3D-наклон за курсором */
+.pc{transition:transform .2s ease-out,box-shadow .2s}
+.pc:hover{box-shadow:0 24px 40px -24px rgba(42,31,61,.5)}
+.pc .pic svg,.pc .pic img{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.pc:hover .pic svg,.pc:hover .pic img{transform:translateZ(30px) scale(1.08) rotate(-4deg)}
+
+/* Шаги заказа */
+
+/* Тёмный блок доставки: светящиеся круги пульсируют */
+.ship{background-size:100% 100%}
+@keyframes glow{to{background-position:20px -10px}}
+
+/* Конфетти при заказе */
+.confetti{position:fixed;width:10px;height:14px;z-index:70;pointer-events:none;border-radius:3px;animation:fall var(--t,1.4s) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+
+/* Курсор-шлейф из звёздочек (только мышь) */
+.spark{position:fixed;width:12px;height:12px;pointer-events:none;z-index:65;animation:sparkOut .7s ease-out forwards}
+@keyframes sparkOut{to{transform:translateY(18px) scale(0) rotate(90deg);opacity:0}}
+
+/* Отключение для тех, кто не любит движение */
+@media(prefers-reduced-motion:reduce){
+  .reveal,.word{opacity:1!important;transform:none!important;animation:none!important}
+  .bubbles,.progress,.spark,.confetti{display:none}
+  *,*::before,*::after{animation:none!important}
+}

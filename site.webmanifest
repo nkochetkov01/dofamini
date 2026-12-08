@@ -1,0 +1,13 @@
+{
+  "name": "Dofa Mini — объёмные буквы с именем",
+  "short_name": "Dofa Mini",
+  "lang": "ru",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffaf5",
+  "theme_color": "#f6d6e2",
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
