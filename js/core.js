@@ -1,6 +1,8 @@
 /* ===== Общие данные и отрисовка букв/фигурок: используются и на сайте, и в админ-панели ===== */
 /* === НАСТРОЙКИ МАГАЗИНА === */
-const CONFIG={instagram:'dofamini.kz',whatsapp:'77019625019',maxLetters:12,maxFigures:10};
+const CONFIG={instagram:'dofamini.kz',whatsapp:'77019625019',maxLetters:12,maxFigures:10,
+  /* ссылка на Google Таблицу (Apps Script, вида https://script.google.com/macros/s/…/exec) — вставить после подключения */
+  sheetUrl:'https://script.google.com/macros/s/AKfycbz34KERDwQeEbdv0Rxz-1fH22ObOy6wxzGwtCSsj0-3aU1foV13awWQxSbr2_Qu27m2cg/exec',sheetToken:'dofa-2026'};
 const PRICE={letter:1500,decor:3000,figure:2000};
 const COLORS=[
  {id:'vanilla',name:'ванильный',hex:'#f7efb0'},{id:'yellow',name:'жёлтый',hex:'#ffcf2e'},{id:'beige',name:'бежевый',hex:'#e3cfae'},{id:'cocoa',name:'шоколадный',hex:'#86634a'},

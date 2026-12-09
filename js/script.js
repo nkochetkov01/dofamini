@@ -78,45 +78,55 @@ function bulkDo(a){const g=bulkGroup();if(!g)return;pushHist();const c=g.cur;if(
     else if(a==='pt'){x.pt=c.pt;x.pc=c.pc;if(g.k!=='F')x.d='paint'}
     else if(a==='ptreset'){if(g.k==='F'){x.pt='';x.pc=undefined}else if(x.d==='paint')x.d='none'}});
   S.dirty=true;render();stageNote({col:'Цвет — на все '+g.noun,colreset:'Цвет сброшен у всех: '+g.noun.replace('буквы','букв').replace('цифры','цифр').replace('фигурки','фигурок'),colauto:'Авто-цвет: '+g.noun,pt:'Рисунок — на все '+g.noun,ptreset:'Роспись убрана у всех'}[a])}
+/* быстрая перерисовка: меняем в DOM только то, что реально изменилось (картинки букв не пересоздаются без нужды) */
+function setH(el,h){if(el&&el._h!==h){el._h=h;el._a=null;el.innerHTML=h}}
+/* HS('#id').innerHTML=… — то же присваивание, но DOM трогаем только при изменении */
+const HS=sel=>({set innerHTML(h){setH($(sel),h)}});
+function setList(el,arr,empty){if(!el)return;el.querySelectorAll(':scope>.caret').forEach(c=>c.remove());
+  if(!arr.length){setH(el,empty||'');return}
+  const prev=el._a;
+  if(!prev||prev.length!==arr.length||el.children.length!==arr.length){el.innerHTML=arr.join('');el._a=arr;el._h=null;return}
+  for(let i=0;i<arr.length;i++)if(prev[i]!==arr[i]){const t=document.createElement('template');t.innerHTML=arr[i];el.children[i].replaceWith(t.content)}
+  el._a=arr}
 function render(){
   autoFigs();
   const chars=[...S.text],sel=S.sel;
-  let h=chars.map((ch,i)=>ch===' '?'<span class="gap"></span>':`<span class="fw"><button type="button" class="it lt${sel.k==='L'&&sel.i===i?' on':''}" data-k="L" data-i="${i}" style="--d:${(i*.23).toFixed(2)}s" aria-label="Буква ${esc(ch)}">${letterSVG(ch,S.L[i],'L'+i)}</button>${S.picked&&sel.k==='L'&&sel.i===i?`<button type="button" class="del" data-dell="${i}" aria-label="Убрать букву" title="Убрать букву">×</button>`:''}</span>`).join('');
+  const hA=chars.map((ch,i)=>ch===' '?'<span class="gap"></span>':`<span class="fw"><button type="button" class="it lt${sel.k==='L'&&sel.i===i?' on':''}" data-k="L" data-i="${i}" style="--d:${(i*.23).toFixed(2)}s" aria-label="Буква ${esc(ch)}">${letterSVG(ch,S.L[i],'L'+i)}</button>${S.picked&&sel.k==='L'&&sel.i===i?`<button type="button" class="del" data-dell="${i}" aria-label="Убрать букву" title="Убрать букву">×</button>`:''}</span>`);
   const DEL=i=>`<button type="button" class="del" data-del="${i}" aria-label="Убрать фигурку" title="Убрать">×</button>`;
-  let fh=S.F.map((f,i)=>f.id.startsWith('x:')?'':isNum(f)?`<span class="fw"><button type="button" class="it ft nm${sel.k==='F'&&sel.i===i?' on':''}" data-k="F" data-i="${i}" style="--d:${(i*.31+.4).toFixed(2)}s" aria-label="Цифра ${f.id.slice(2)}">${letterSVG(f.id.slice(2),numL(f),'N'+i)}</button>${sel.k==='F'&&sel.i===i?DEL(i):''}</span>`:`<span class="fw"><button type="button" class="it ft${sel.k==='F'&&sel.i===i?' on':''}" data-k="F" data-i="${i}" style="--d:${(i*.31+.4).toFixed(2)}s" aria-label="Фигурка ${itemName(f)}">${figSVG(f.id,f.c,'F'+i,(v=>Array.isArray(v)?v[0]:v)(SETS[S.set].f)||'gloss',f.pt||'',f.pc)}</button>${sel.k==='F'&&sel.i===i?DEL(i):''}</span>`).join('');
-  $('#row').innerHTML=h||'<p class="empty">Нажмите сюда и впишите имя</p>';
-  $('#frow').innerHTML=fh;$('#frow').classList.toggle('numzone',!!S.text.trim());
-  $('#chips').innerHTML=S.F.map((f,i)=>f.id.startsWith('x:')?`<span class="fw"><button type="button" class="chip${sel.k==='F'&&sel.i===i?' on':''}" data-k="F" data-i="${i}"><i style="background:${col(f.c).hex}"></i>${esc(itemName(f))}</button>${DEL(i)}</span>`:'').join('');
+  const fA=S.F.map((f,i)=>f.id.startsWith('x:')?'':isNum(f)?`<span class="fw"><button type="button" class="it ft nm${sel.k==='F'&&sel.i===i?' on':''}" data-k="F" data-i="${i}" style="--d:${(i*.31+.4).toFixed(2)}s" aria-label="Цифра ${f.id.slice(2)}">${letterSVG(f.id.slice(2),numL(f),'N'+i)}</button>${sel.k==='F'&&sel.i===i?DEL(i):''}</span>`:`<span class="fw"><button type="button" class="it ft${sel.k==='F'&&sel.i===i?' on':''}" data-k="F" data-i="${i}" style="--d:${(i*.31+.4).toFixed(2)}s" aria-label="Фигурка ${itemName(f)}">${figSVG(f.id,f.c,'F'+i,(v=>Array.isArray(v)?v[0]:v)(SETS[S.set].f)||'gloss',f.pt||'',f.pc)}</button>${sel.k==='F'&&sel.i===i?DEL(i):''}</span>`);
+  setList($('#row'),hA,'<p class="empty">Нажмите сюда и впишите имя</p>');
+  setList($('#frow'),fA.filter(Boolean));$('#frow').classList.toggle('numzone',!!S.text.trim());
+  HS('#chips').innerHTML=S.F.map((f,i)=>f.id.startsWith('x:')?`<span class="fw"><button type="button" class="chip${sel.k==='F'&&sel.i===i?' on':''}" data-k="F" data-i="${i}"><i style="background:${col(f.c).hex}"></i>${esc(itemName(f))}</button>${DEL(i)}</span>`:'').join('');
   const cur=sel.k==='L'?S.L[sel.i]:S.F[sel.i];
   const curName=sel.k==='L'?`Буква «${esc(chars[sel.i]||'')}»`:isNum(cur)?`Цифра «${cur.id.slice(2)}»`:cur?`Фигурка: ${esc(itemName(cur))}`:'Ничего не выбрано';
-  $('#selhd').innerHTML=cur?curName:'Выберите букву или фигурку';
+  HS('#selhd').innerHTML=cur?curName:'Выберите букву или фигурку';
   const isF=sel.k==='F'&&!!cur;
-  $('#colors').innerHTML=(isF&&!isNum(cur)?`<button type="button" class="c-auto" data-c="" aria-checked="${!!cur.auto}" title="Цвет подбирается под буквы">авто</button>`:'')+COLORS.map(c=>`<button type="button" role="radio" aria-checked="${!!cur&&!(isF&&cur.auto)&&cur.c===c.id}" aria-label="${c.name}" data-c="${c.id}" style="background-color:${c.hex}"></button>`).join('');
+  HS('#colors').innerHTML=(isF&&!isNum(cur)?`<button type="button" class="c-auto" data-c="" aria-checked="${!!cur.auto}" title="Цвет подбирается под буквы">авто</button>`:'')+COLORS.map(c=>`<button type="button" role="radio" aria-checked="${!!cur&&!(isF&&cur.auto)&&cur.c===c.id}" aria-label="${c.name}" data-c="${c.id}" style="background-color:${c.hex}"></button>`).join('');
   $('#cname').textContent=cur?(isF&&cur.auto?'Цвет: авто, под буквы — '+col(cur.c).name:'Цвет: '+col(cur.c).name):'';
-  $('#colLab').innerHTML=isNum(cur)?'Цвет цифры <button type="button" class="autobtn autofig" id="autoNum" title="Подберём цвет всех цифр под буквы"><i>✦</i>Авто</button>':isF?'Цвет фигурки':'Цвет';
+  HS('#colLab').innerHTML=isNum(cur)?'Цвет цифры <button type="button" class="autobtn autofig" id="autoNum" title="Подберём цвет всех цифр под буквы"><i>✦</i>Авто</button>':isF?'Цвет фигурки':'Цвет';
   if(cur&&(sel.k==='L'||isNum(cur))){
     if(isNum(cur)){cur.f=cur.f||'gloss';cur.d=cur.d||'none'}
     const hex=col(cur.c).hex;
-    $('#opts').innerHTML=bulkUI('col')+`<div><span class="lab">Отделка</span><div class="seg" data-g="f">${FIN.map(f=>`<button type="button" role="radio" aria-checked="${cur.f===f.id}" data-v="${f.id}">${f.name}</button>`).join('')}</div></div>
+    HS('#opts').innerHTML=bulkUI('col')+`<div><span class="lab">Отделка</span><div class="seg" data-g="f">${FIN.map(f=>`<button type="button" role="radio" aria-checked="${cur.f===f.id}" data-v="${f.id}">${f.name}</button>`).join('')}</div></div>
     <div><span class="lab">Декор</span><div class="seg" data-g="d">${DEC.map(d=>{const t=decorTile(d.id,cur.c,ptLabel(cur.pt)==='на ваш вкус'?'цветочки':cur.pt,cur.pc);return`<button type="button" role="radio" aria-checked="${cur.d===d.id}" data-v="${d.id}"><svg viewBox="0 0 40 40"><defs>${t?`<pattern id="mini${d.id}" width="${t.w}" height="${t.w}" patternUnits="userSpaceOnUse" patternTransform="scale(.8)">${t.m}</pattern>`:''}</defs><rect width="40" height="40" fill="${hex}"/>${t?`<rect width="40" height="40" fill="url(#mini${d.id})"/>`:''}</svg>${d.name}</button>`}).join('')}</div>
     <p class="small">Без декора — ${fmt(PRICE.letter)} за ${isNum(cur)?'цифру':'букву'}, со стразами, блёстками или росписью — ${fmt(PRICE.decor)}.</p></div>
     ${cur.d==='paint'?paintUI(cur,'Рисунок','')+bulkUI('pt'):S.L.some(l=>l&&l.d==='paint')||S.F.some(f=>isNum(f)&&f.d==='paint')?bulkUI('pt'):''}
     ${isNum(cur)?`<button type="button" class="link" id="likeL">Оформить как буквы</button><button type="button" class="pill light rmbtn" id="rm">× Убрать эту цифру</button>`:`<button type="button" class="link" id="all">Сделать все буквы такими же</button>`}`;
   }else if(cur){
-    $('#opts').innerHTML=bulkUI('col')+paintUI(cur,'Роспись на фигурке (по желанию)','Цену росписи фигурки уточним в директ.',true)+bulkUI('pt')+`<button type="button" class="pill light rmbtn" id="rm">× Убрать эту фигурку</button>`;
-  }else $('#opts').innerHTML='';
-  $('#icons').innerHTML=FIGS.map(f=>`<button type="button" data-add="${f.id}" aria-label="Добавить: ${f.name}" title="${f.name}"><svg viewBox="-8 -8 116 116">${f.d.split(/(?=M)/).map(sp=>`<path d="${sp}" fill="${col(FIGDEF[f.id]).hex}" stroke="${col(FIGDEF[f.id]).hex}" stroke-width="6" stroke-linejoin="round"/>`).join('')}${f.holes?`<path d="${f.holes}" fill="#fff"/>`:''}</svg></button>`).join('');
-  $('#more').innerHTML=EXTRA.map(n=>`<button type="button" data-add="x:${esc(n)}">+ ${esc(n)}</button>`).join('');
+    HS('#opts').innerHTML=bulkUI('col')+paintUI(cur,'Роспись на фигурке (по желанию)','Цену росписи фигурки уточним в директ.',true)+bulkUI('pt')+`<button type="button" class="pill light rmbtn" id="rm">× Убрать эту фигурку</button>`;
+  }else HS('#opts').innerHTML='';
+  HS('#icons').innerHTML=FIGS.map(f=>`<button type="button" data-add="${f.id}" aria-label="Добавить: ${f.name}" title="${f.name}"><svg viewBox="-8 -8 116 116">${f.d.split(/(?=M)/).map(sp=>`<path d="${sp}" fill="${col(FIGDEF[f.id]).hex}" stroke="${col(FIGDEF[f.id]).hex}" stroke-width="6" stroke-linejoin="round"/>`).join('')}${f.holes?`<path d="${f.holes}" fill="#fff"/>`:''}</svg></button>`).join('');
+  HS('#more').innerHTML=EXTRA.map(n=>`<button type="button" data-add="x:${esc(n)}">+ ${esc(n)}</button>`).join('');
   $('#setname').innerHTML='Выбрано: <b>'+esc(S.style?'Авто-стиль «'+S.style.name+'»':S.custom?'Свой вариант':SETS[S.set].name)+'</b>';
-  $('#dots').innerHTML=SETS.map((_,i)=>`<i class="${i===S.set?'on':''}"></i>`).join('');
-  {const sl=$('#setlist'),keep=sl.scrollLeft;$('#setlist').innerHTML=SETS.map((st,i)=>`<button type="button" class="setchip${!S.custom&&!S.style&&i===S.set?' on':''}" data-set="${i}" style="--sc:${st.bg}">${esc(st.name)}</button>`).join('');
+  HS('#dots').innerHTML=SETS.map((_,i)=>`<i class="${i===S.set?'on':''}"></i>`).join('');
+  {const sl=$('#setlist'),keep=sl.scrollLeft,old=sl._h;HS('#setlist').innerHTML=SETS.map((st,i)=>`<button type="button" class="setchip${!S.custom&&!S.style&&i===S.set?' on':''}" data-set="${i}" style="--sc:${st.bg}">${esc(st.name)}</button>`).join('');
     sl.scrollLeft=keep;const on=sl.querySelector('.setchip.on');
-    if(on){const L=on.offsetLeft-sl.offsetLeft,target=L-(sl.clientWidth-on.offsetWidth)/2;requestAnimationFrame(()=>sl.scrollTo({left:Math.max(0,target),behavior:'smooth'}))}}
+    if(on&&old!==sl._h){const L=on.offsetLeft-sl.offsetLeft,target=L-(sl.clientWidth-on.offsetWidth)/2;requestAnimationFrame(()=>sl.scrollTo({left:Math.max(0,target),behavior:'smooth'}))}}
   /* полоска «Что меняем»: все буквы и фигурки */
-  $('#items').innerHTML=chars.map((ch,i)=>ch===' '?'':`<button type="button" class="itm${sel.k==='L'&&sel.i===i?' on':''}" data-k="L" data-i="${i}"><i style="background:${col(S.L[i].c).hex}"></i>${esc(ch)}</button>`).join('')
+  HS('#items').innerHTML=chars.map((ch,i)=>ch===' '?'':`<button type="button" class="itm${sel.k==='L'&&sel.i===i?' on':''}" data-k="L" data-i="${i}"><i style="background:${col(S.L[i].c).hex}"></i>${esc(ch)}</button>`).join('')
     +S.F.map((f,i)=>`<button type="button" class="itm fig${isNum(f)?' num':''}${sel.k==='F'&&sel.i===i?' on':''}" data-k="F" data-i="${i}"><i style="background:${col(f.c).hex}"></i>${isNum(f)?f.id.slice(2):esc(itemName(f))}</button>`).join('');
   const T=total();
-  $('#sum').innerHTML=(T.plain?`<div><span>${T.plain} ${pl(T.plain,'буква','буквы','букв')} × ${fmt(PRICE.letter)}</span><span>${fmt(T.plain*PRICE.letter)}</span></div>`:'')
+  HS('#sum').innerHTML=(T.plain?`<div><span>${T.plain} ${pl(T.plain,'буква','буквы','букв')} × ${fmt(PRICE.letter)}</span><span>${fmt(T.plain*PRICE.letter)}</span></div>`:'')
     +(T.dec?`<div><span>${T.dec} с декором × ${fmt(PRICE.decor)}</span><span>${fmt(T.dec*PRICE.decor)}</span></div>`:'')
     +(T.figs?`<div><span>${T.figs} ${pl(T.figs,'фигурка','фигурки','фигурок')} × ${fmt(PRICE.figure)}</span><span>${fmt(T.figs*PRICE.figure)}</span></div>`:'')
     +`<div class="tot"><span>Итого</span><b>${fmt(T.sum)}</b></div>`;
@@ -153,8 +163,13 @@ function orderData(channel){const chars=[...S.text],T=total();
   return{code,date:new Date().toISOString(),channel,status:'Не подтверждён',name:S.text.trim(),total:T.sum,note:S.note.trim(),help:!!S.help,text:order(),
     state:{text:S.text,L:S.L.map(l=>({c:l.c,f:l.f,d:l.d,pt:l.pt||'',pc:l.pc||''})),F:S.F.map(f=>isNum(f)?{id:f.id,c:f.c,f:f.f||'gloss',d:f.d||'none',pt:f.pt||'',pc:f.pc||''}:{id:f.id,c:f.c,pt:f.pt||'',pc:f.pc||''}),
       ff:(v=>Array.isArray(v)?v[0]:v)(SETS[S.set].f)||'gloss',bg:getComputedStyle($('#panel')).backgroundColor}}}
-function saveOrder(channel){try{const k='dofa_orders',a=JSON.parse(localStorage.getItem(k)||'[]'),d=orderData(channel),i=a.findIndex(o=>o.code===d.code);
-  if(i>=0){d.status=a[i].status;a[i]=d}else a.unshift(d);localStorage.setItem(k,JSON.stringify(a.slice(0,200)))}catch(_){}}
+/* заказ уходит в Google Таблицу (если подключена) — мастер потом находит его по номеру. В браузере клиента ничего не хранится. */
+function saveOrder(channel){if(!CONFIG.sheetUrl)return;try{const d=orderData(channel),st=d.state,chars=[...st.text];
+  const ln=(c,f,dec,pt,pc)=>`${col(c)?.name||c}, ${f==='matte'?'матовое':'глянец'}${dec==='none'?'':', '+(DEC.find(x=>x.id===dec)?.name||dec)+(dec==='paint'?' «'+(pt||'на ваш вкус')+'»'+(pc&&col(pc)?' ('+col(pc).name+')':''):'')}`;
+  const letterLines=chars.map((ch,i)=>ch===' '?null:ch+' — '+ln(st.L[i].c,st.L[i].f,st.L[i].d,st.L[i].pt,st.L[i].pc)).filter(Boolean);
+  const figureLines=st.F.map(f=>f.id.startsWith('n:')?'цифра '+f.id.slice(2)+' — '+ln(f.c,f.f,f.d,f.pt,f.pc):(FIGS.find(x=>x.id===f.id)?.name||f.id)+' — '+(col(f.c)?.name||f.c)+((f.pt||'').trim()?', роспись «'+f.pt+'»':''));
+  const body=JSON.stringify({...d,token:CONFIG.sheetToken,letters:letterLines.length,figures:st.F.length,letterLines,figureLines});
+  fetch(CONFIG.sheetUrl,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})}catch(_){}}
 function updWa(){$('#toWa').href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(order())}`}
 /* маленькая плашка прямо на картинке с буквами — ничего не закрывает */
 function stageNote(m){const st=$('#stage');if(!st)return;let n=$('#snote');if(!n){n=document.createElement('div');n.id='snote';n.className='snote';n.setAttribute('role','status');st.appendChild(n)}
@@ -181,8 +196,12 @@ function ribbon(){const s='<span>Высота 8 см</span><em>✦</em><span>Г�
 /* цифры в имени не пишем — для них отдельный шаг «Цифры» */
 function noDigits(inp){if(!/\d/.test(inp.value))return;const p=inp.selectionStart,before=inp.value.slice(0,p).replace(/\d/g,'').length;
   inp.value=inp.value.replace(/\d/g,'');try{inp.setSelectionRange(before,before)}catch(_){}digitHint()}
+/* казахские буквы пока не делаем — убираем их из ввода и мягко подсказываем */
+const KAZ=/[ӘҒҚҢӨҰҮҺІәғқңөұүһі]/g;
+function noKaz(inp){if(!KAZ.test(inp.value))return;KAZ.lastIndex=0;const p=inp.selectionStart,before=inp.value.slice(0,p).replace(KAZ,'').length;
+  inp.value=inp.value.replace(KAZ,'');try{inp.setSelectionRange(before,before)}catch(_){}clearTimeout(noKaz.t);noKaz.t=setTimeout(()=>stageNote('Казахские буквы пока не делаем'),50)}
 function digitHint(){clearTimeout(digitHint.t);digitHint.t=setTimeout(()=>{stageNote('Цифры добавляются в шаге 4 «Цифры»');const n=$('#nums');if(n){n.classList.remove('hint');void n.offsetWidth;n.classList.add('hint')}},50)}
-$('#name').addEventListener('input',e=>{noDigits(e.target);S.typed=!!e.target.value.trim();S.text=e.target.value.toUpperCase().replace(/[^A-ZА-ЯЁӘҒҚҢӨҰҮҺІ& ]/g,'').replace(/ {2,}/g,' ').slice(0,CONFIG.maxLetters);syncLetters();render()});
+$('#name').addEventListener('input',e=>{noDigits(e.target);noKaz(e.target);S.typed=!!e.target.value.trim();S.text=e.target.value.toUpperCase().replace(/[^A-ZА-ЯЁ& ]/g,'').replace(/ {2,}/g,' ').slice(0,CONFIG.maxLetters);syncLetters();render()});
 function delFig(i){const wasNum=isNum(S.F[i]);S.F.splice(i,1);S.sel=S.F.length?{k:'F',i:Math.max(0,Math.min(i,S.F.length-1))}:{k:'L',i:0};syncLetters();render();toast(wasNum?'Цифра убрана':'Фигурка убрана')}
 $('#stage').addEventListener('click',e=>{const xl=e.target.closest('[data-dell]');if(xl){delLetter(+xl.dataset.dell);return}
   const x=e.target.closest('[data-del]');if(x){delFig(+x.dataset.del);return}
@@ -196,12 +215,12 @@ $('#stage').addEventListener('click',e=>{const xl=e.target.closest('[data-dell]'
 const SI=$('#stageIn');
 function editAt(pos){SI.value=S.text;render();SI.focus({preventScroll:true});try{SI.setSelectionRange(pos,pos)}catch(_){}placeCaret()}
 function placeCaret(){const row=$('#row');row.querySelectorAll('.caret').forEach(c=>c.remove());row.classList.toggle('editing',document.activeElement===SI);
-  if(document.activeElement!==SI)return;const n=[...S.text].length,pos=Math.min(SI.selectionStart??n,n),c=document.createElement('i');c.className='caret';c.setAttribute('aria-hidden','true');
+  if(document.activeElement!==SI){const em=row.querySelector('.empty');if(em)em.textContent='Нажмите сюда и впишите имя';return}const n=[...S.text].length,pos=Math.min(SI.selectionStart??n,n),c=document.createElement('i');c.className='caret';c.setAttribute('aria-hidden','true');
   if(!n){const em=row.querySelector('.empty');if(em)em.textContent='Печатайте имя…';row.appendChild(c);return}
   const kids=[...row.children].filter(k=>!k.classList.contains('caret'));kids[pos]?row.insertBefore(c,kids[pos]):row.appendChild(c)}
 SI.addEventListener('input',()=>{const raw=SI.value,pos=SI.selectionStart;
-  if(/\d/.test(raw))digitHint();
-  const t=raw.toUpperCase().replace(/[^A-ZА-ЯЁӘҒҚҢӨҰҮҺІ& ]/g,'').replace(/ {2,}/g,' ').slice(0,CONFIG.maxLetters);
+  if(/\d/.test(raw))digitHint();if(/[ӘҒҚҢӨҰҮҺІәғқңөұүһі]/.test(raw))stageNote('Казахские буквы пока не делаем');
+  const t=raw.toUpperCase().replace(/[^A-ZА-ЯЁ& ]/g,'').replace(/ {2,}/g,' ').slice(0,CONFIG.maxLetters);
   const old=[...S.text],nw=[...t];
   /* сохраняем оформление букв: при вставке/удалении сдвигаем настройки вместе с буквами */
   let a=0;while(a<old.length&&a<nw.length&&old[a]===nw[a])a++;let b=0;while(b<old.length-a&&b<nw.length-a&&old[old.length-1-b]===nw[nw.length-1-b])b++;

@@ -470,3 +470,10 @@ button.gpc{cursor:pointer}
 @media(max-width:620px){.sync{font-size:11px;padding:4px 8px}}
 .efimg.enum{display:grid;place-items:center;font:900 22px Nunito,Montserrat,sans-serif;color:#ee6fa0;background:#fdf2f7;border-radius:10px}
 .eadd{display:flex;gap:8px;flex-wrap:wrap}
+/* новая страница «Заказы»: крупное поле поиска по номеру */
+main .find{display:block;max-width:none;margin:22px 0 18px;padding:20px 22px;border-radius:22px;background:linear-gradient(110deg,#fdeaf1,#f1eafd 40%,#e6f1fc 75%,#fdf5df)}
+main .find input{height:56px;font-size:20px}
+main .find button{height:56px;padding:0 28px;border-radius:14px}
+main .find-hint{background:none;padding:0;margin:10px 2px 0}
+main .find-hint.bad{color:var(--s5)}
+.top-r{margin-left:auto}

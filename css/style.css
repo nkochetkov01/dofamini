@@ -442,3 +442,12 @@ nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,250,24
 .bulk button:hover{border-color:var(--ink);border-style:solid}
 /* производительность: блоки ниже экрана не рисуются, пока до них не долистали */
 #how,.works,#price,footer{content-visibility:auto;contain-intrinsic-size:auto 700px}
+/* Частые вопросы */
+.faq-list{display:grid;gap:10px;max-width:860px}
+.faq details{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:0 20px}
+.faq summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font-weight:800;font-size:16px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:12px;font-size:22px;font-weight:800;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 16px;font-size:15px;line-height:1.55;opacity:.85}
+.faq h2{margin-bottom:18px}
